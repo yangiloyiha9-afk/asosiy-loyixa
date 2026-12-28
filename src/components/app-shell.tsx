@@ -37,22 +37,22 @@ import { cn } from "@/lib/utils";
 
 const DESKTOP_NAV = [
   { to: "/", label: "Bosh sahifa", icon: Home },
+  { to: "/organish", label: "O‘rganish", icon: BookOpen, featured: true },
   { to: "/biletlar", label: "Biletlar", icon: FileText },
   { to: "/real-imtihon", label: "Real imtihon", icon: ShieldCheck },
-  { to: "/xatolar", label: "Xatolar", icon: AlertCircle },
   { to: "/belgilar", label: "Belgilar", icon: Signpost },
   { to: "/trenajor", label: "Trenajor", icon: Gamepad2 },
-  { to: "/organish", label: "O‘rganish", icon: BookOpen },
   { to: "/kartochka", label: "Kartochkalar", icon: Layers },
   { to: "/test", label: "Test", icon: ClipboardCheck },
+  { to: "/xatolar", label: "Xatolar", icon: AlertCircle },
 ] as const;
 
 const MOBILE_NAV = [
   { to: "/", short: "Asosiy", icon: Home },
   { to: "/biletlar", short: "Biletlar", icon: FileText },
+  { to: "/organish", short: "O‘rganish", icon: BookOpen, featured: true },
   { to: "/real-imtihon", short: "Imtihon", icon: ShieldCheck },
   { to: "/belgilar", short: "Belgilar", icon: Signpost },
-  { to: "/trenajor", short: "Trenajor", icon: Gamepad2 },
 ] as const;
 
 function SeasonIcon({ season, className = "size-4" }: { season: SeasonId | null; className?: string }) {
@@ -287,30 +287,39 @@ export function AppShell({ children }: { children: ReactNode }) {
             <ThemeToggleButton />
           </div>
 
-          <nav aria-label="Asosiy menyu" className="hidden min-w-0 items-center gap-0.5 lg:flex">
-            {DESKTOP_NAV.map((n) => (
-              <Link
-                key={n.to}
-                to={n.to}
-                activeOptions={{ exact: true, includeSearch: false }}
-                className="btn-press inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap text-muted-foreground hover:bg-secondary/80 hover:text-foreground xl:px-3 xl:text-sm"
-                activeProps={{
-                  className:
-                    "bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground",
-                }}
-              >
-                <span>{n.label}</span>
-                {n.to === "/xatolar" && mistakesCount > 0 ? (
-                  <span
-                    key={mistakesCount}
-                    className="animate-badge-bump inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-extrabold text-destructive-foreground tabular-nums"
-                  >
-                    {mistakesCount}
-                  </span>
-                ) : null}
-              </Link>
-            ))}
-            <span className="ml-1.5 inline-flex shrink-0 items-center gap-1.5 border-l border-border pl-2">
+          <nav aria-label="Asosiy menyu" className="hidden min-w-0 items-center gap-1 lg:flex">
+            {DESKTOP_NAV.map((n) => {
+              const isFeatured = "featured" in n && n.featured;
+              return (
+                <Link
+                  key={n.to}
+                  to={n.to}
+                  activeOptions={{ exact: true, includeSearch: false }}
+                  className={cn(
+                    "btn-press inline-flex items-center gap-1.5 rounded-full px-2.5 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors xl:px-3 xl:text-sm",
+                    isFeatured
+                      ? "border border-signal/65 bg-signal/20 font-bold text-foreground hover:bg-signal/35"
+                      : "text-muted-foreground hover:bg-secondary/80 hover:text-foreground",
+                  )}
+                  activeProps={{
+                    className:
+                      "border-transparent bg-primary text-primary-foreground shadow-sm hover:bg-primary hover:text-primary-foreground",
+                  }}
+                >
+                  {isFeatured ? <n.icon className="size-4 shrink-0" aria-hidden="true" /> : null}
+                  <span>{n.label}</span>
+                  {n.to === "/xatolar" && mistakesCount > 0 ? (
+                    <span
+                      key={mistakesCount}
+                      className="animate-badge-bump inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1.5 text-[11px] font-extrabold text-destructive-foreground tabular-nums"
+                    >
+                      {mistakesCount}
+                    </span>
+                  ) : null}
+                </Link>
+              );
+            })}
+            <span className="ml-1 inline-flex shrink-0 items-center gap-1.5 border-l border-border pl-2">
               <SeasonToggleButton />
               <ThemeToggleButton />
             </span>
@@ -361,20 +370,31 @@ export function AppShell({ children }: { children: ReactNode }) {
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border/80 bg-card/94 pb-[env(safe-area-inset-bottom)] backdrop-blur-sm lg:hidden"
       >
         <div className="mx-auto grid max-w-3xl grid-cols-5 px-1">
-          {MOBILE_NAV.map((n) => (
-            <Link
-              key={n.to}
-              to={n.to}
-              activeOptions={{ exact: true, includeSearch: false }}
-              className="btn-press group flex min-w-0 flex-col items-center gap-1 py-2 text-[11px] font-semibold text-muted-foreground"
-              activeProps={{ className: "text-foreground" }}
-            >
-              <span className="flex h-8 w-12 items-center justify-center rounded-full transition-[background-color,color,transform,box-shadow] duration-200 group-data-[status=active]:scale-105 group-data-[status=active]:bg-signal group-data-[status=active]:text-signal-foreground group-data-[status=active]:shadow-sm">
-                <n.icon className="size-5 transition-transform duration-150 group-active:scale-90" />
-              </span>
-              <span className="w-full truncate text-center">{n.short}</span>
-            </Link>
-          ))}
+          {MOBILE_NAV.map((n) => {
+            const isFeatured = "featured" in n && n.featured;
+            return (
+              <Link
+                key={n.to}
+                to={n.to}
+                activeOptions={{ exact: true, includeSearch: false }}
+                className={cn(
+                  "btn-press group flex min-w-0 flex-col items-center gap-1 py-2 text-[11px] font-semibold",
+                  isFeatured ? "text-foreground" : "text-muted-foreground",
+                )}
+                activeProps={{ className: "text-foreground font-bold" }}
+              >
+                <span
+                  className={cn(
+                    "flex h-8 w-12 items-center justify-center rounded-full transition-[background-color,color,transform,box-shadow] duration-200 group-data-[status=active]:scale-105 group-data-[status=active]:bg-signal group-data-[status=active]:text-signal-foreground group-data-[status=active]:shadow-sm",
+                    isFeatured && "border border-signal/70 bg-signal/22 text-foreground group-data-[status=active]:border-transparent",
+                  )}
+                >
+                  <n.icon className="size-5 transition-transform duration-150 group-active:scale-90" />
+                </span>
+                <span className="w-full truncate text-center">{n.short}</span>
+              </Link>
+            );
+          })}
         </div>
       </nav>
     </div>
